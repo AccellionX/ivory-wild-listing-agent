@@ -40,24 +40,22 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-[0.14em] text-forest/55 mb-1">{label}</dt>
-      <dd className="text-ink capitalize">{value}</dd>
+      <dd className="text-ink">{value}</dd>
     </div>
   );
 }
 
 function ConfidenceBadge({ confidence }: { confidence: string }) {
-  if (confidence === "low") {
+  if (confidence === "low" || confidence === "medium") {
     return (
       <span className="text-xs bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5">
         Confirm with florist
       </span>
     );
   }
-  const tone =
-    confidence === "high"
-      ? "bg-forest/10 text-forest border-forest/20"
-      : "bg-blush/30 text-forest border-blush/50";
   return (
-    <span className={`text-xs border px-2 py-0.5 capitalize ${tone}`}>{confidence}</span>
+    <span className="text-xs border px-2 py-0.5 capitalize bg-forest/10 text-forest border-forest/20">
+      {confidence}
+    </span>
   );
 }

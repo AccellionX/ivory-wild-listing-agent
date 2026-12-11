@@ -6,7 +6,7 @@ A short operating guide for shop owners and new staff. No technical background n
 
 You give it a bouquet photo. It writes a Shopify-ready product listing in the Ivory Wild voice: name, description, SEO fields, tags, and handle. It also estimates stems and suggests Shopify, Uber Eats, and DoorDash prices.
 
-**Important:** The AI never sets the price. Prices always come from the formula in `/config/pricing.ts`.
+**Important:** The AI never sets the price. Prices always come from your pricing formula.
 
 ## How to run it
 
@@ -21,28 +21,18 @@ You give it a bouquet photo. It writes a Shopify-ready product listing in the Iv
 
 ## Updating brand voice, naming, and pricing
 
-Open these files in the project (or ask your developer to):
-
-| File | What it controls |
-|------|------------------|
-| `/config/brand-voice.md` | Tone, length, structure of descriptions |
-| `/config/naming-rules.md` | How products are named and tagged |
-| `/config/pricing.ts` | Stem costs, labor, markup, app channel uplift |
-
-These are labeled **PLACEHOLDER**. Replace them with Ivory Wild's real brand files and real costs before relying on prices.
-
-After you edit a config file, restart the app (or redeploy) so the changes load.
+Brand voice, naming rules and pricing are set up with you and can be updated anytime on request.
 
 ## If the output looks off
 
-- **Wrong tone:** Update `brand-voice.md` and regenerate. The agent also learns from her five longest real product descriptions.
-- **Odd product name:** Update `naming-rules.md` with preferred patterns.
+- **Wrong tone:** Ask for a brand voice update and regenerate. The agent also learns from her five longest real product descriptions.
+- **Odd product name:** Ask for a naming rules update with preferred patterns.
 - **Wrong flowers or stem counts:** Trust the yellow flags. Confirm with a florist; do not publish an estimated price as final.
 - **Catalog photos missing:** The public Shopify feed may be temporarily unavailable. Upload a photo instead.
-- **Generation error:** Check that `ANTHROPIC_API_KEY` is set in `.env.local` (or Vercel env vars).
+- **Generation error:** Wait a moment and try again. If it keeps failing, contact AccellionX.
 
 ## Pricing reminder
 
-- Formula: stem costs + vessel/wrap + labor, then markup, then clamped to her catalog bands.
-- Uber Eats and DoorDash = Shopify price × channel uplift (default 1.25) to cover app commissions.
-- Change numbers only in `/config/pricing.ts`, never by asking the AI for a price.
+- Formula: stem costs + vessel/wrap + labor, then markup, then clamped to her catalog bands only as a safety net.
+- Uber Eats and DoorDash = Shopify price times a channel uplift (default 1.25) to cover app commissions.
+- Prices always come from the formula, never from the AI.

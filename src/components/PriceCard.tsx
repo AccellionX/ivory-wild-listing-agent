@@ -15,7 +15,15 @@ export function PriceCard({ pricing }: { pricing: PriceBreakdown }) {
       </div>
 
       <div className="grid grid-cols-3 gap-3 mb-5">
-        <PriceTile label="Shopify" amount={pricing.shopifyPrice} />
+        <PriceTile
+          label="Shopify"
+          amount={pricing.shopifyPrice}
+          note={
+            pricing.isEstimate
+              ? "Estimated, confirm stem count before publishing."
+              : undefined
+          }
+        />
         <PriceTile label="Uber Eats" amount={pricing.uberEatsPrice} />
         <PriceTile label="DoorDash" amount={pricing.doorDashPrice} />
       </div>
@@ -26,7 +34,7 @@ export function PriceCard({ pricing }: { pricing: PriceBreakdown }) {
           <div key={`${line.type}-${line.count}`} className="flex justify-between gap-4">
             <span>
               {line.type} × {line.count}
-              {line.confidence === "low" && (
+              {(line.confidence === "low" || line.confidence === "medium") && (
                 <span className="ml-2 text-amber-800 text-xs">Confirm with florist</span>
               )}
             </span>
@@ -47,25 +55,40 @@ export function PriceCard({ pricing }: { pricing: PriceBreakdown }) {
         </div>
         <div className="flex justify-between gap-4">
           <span>× Markup ({pricing.markup})</span>
-          <span>then band: {pricing.bandApplied}</span>
+          <span>${pricing.rawShopifyPrice}</span>
         </div>
+        {pricing.clampApplied && (
+          <div className="flex justify-between gap-4">
+            <span>Band clamp</span>
+            <span>{pricing.bandApplied}</span>
+          </div>
+        )}
         <div className="flex justify-between gap-4">
           <span>Channel uplift ×{pricing.channelUplift}</span>
           <span>Uber / DoorDash</span>
         </div>
         <p className="text-xs text-forest/50 pt-2">
-          PLACEHOLDER formula in /config/pricing.ts. Replace with Ivory Wild numbers before production use.
+          Demo pricing. Your real pricing rules get set up with you during the project.
         </p>
       </div>
     </section>
   );
 }
 
-function PriceTile({ label, amount }: { label: string; amount: number }) {
+function PriceTile({
+  label,
+  amount,
+  note,
+}: {
+  label: string;
+  amount: number;
+  note?: string;
+}) {
   return (
     <div className="bg-ivory border border-blush/40 p-3 text-center">
       <div className="text-[10px] uppercase tracking-[0.16em] text-forest/55 mb-1">{label}</div>
       <div className="font-serif text-2xl text-forest">${amount}</div>
+      {note && <p className="text-[10px] text-amber-900 mt-1.5 leading-snug">{note}</p>}
     </div>
   );
 }

@@ -67,8 +67,26 @@ export function buildSystemPrompt(examples: CatalogProduct[]): string {
     "- Do not use em dashes.",
     "- Be honest about confidence. If a flower type is unclear, mark confidence as low.",
     "- estimated_stem_count should be a realistic integer based on what you see.",
+    "- Match the length and structure of her real product descriptions. Never exceed the length of the longest example. Keep it tight, warm and specific. No generic opening lines.",
+    "- When the photo comes from her existing catalog, keep the existing product name (and matching handle). Create a new name only for newly uploaded photos.",
   ].join("\n");
 }
 
 export const USER_PROMPT =
   "Analyze this bouquet photo. Produce analysis + Shopify listing JSON only. No prices.";
+
+export function buildUserPrompt(sourceProduct?: CatalogProduct | null): string {
+  if (sourceProduct) {
+    return [
+      USER_PROMPT,
+      `This photo is from the existing catalog product titled "${sourceProduct.title}".`,
+      `Keep listing.name exactly as "${sourceProduct.title}".`,
+      `Keep listing.handle as "${sourceProduct.handle}".`,
+      "Do not invent a new product name for catalog photos.",
+    ].join("\n");
+  }
+  return [
+    USER_PROMPT,
+    "This is a newly uploaded photo (not from the catalog). Create a new product name.",
+  ].join("\n");
+}

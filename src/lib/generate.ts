@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { calculatePrice, type BouquetSize } from "../../config/pricing";
-import { buildSystemPrompt, USER_PROMPT } from "./prompt";
+import { buildSystemPrompt, buildUserPrompt } from "./prompt";
 import { fetchIvoryWildProducts } from "./products";
 import {
   GenerateOutputSchema,
@@ -71,7 +71,7 @@ export async function generateListing(input: {
 }): Promise<GenerateResult> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    throw new Error("ANTHROPIC_API_KEY is not set. Add it to .env.local.");
+    throw new Error("Missing Anthropic API key");
   }
 
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
@@ -100,6 +100,7 @@ export async function generateListing(input: {
   const system = buildSystemPrompt(examples);
 
   const client = new Anthropic({ apiKey });
+  const userPrompt = buildUserPrompt(input.sourceProduct);
 
   const callModel = async (extra?: string) => {
     const response = await client.messages.create({
@@ -120,7 +121,7 @@ export async function generateListing(input: {
             },
             {
               type: "text",
-              text: extra ? `${USER_PROMPT}\n\n${extra}` : USER_PROMPT,
+              text: extra ? `${userPrompt}\n\n${extra}` : userPrompt,
             },
           ],
         },

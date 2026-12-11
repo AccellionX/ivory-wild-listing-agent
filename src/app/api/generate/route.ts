@@ -62,6 +62,12 @@ export async function POST(req: Request) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Generation failed";
     console.error("[generate]", message);
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Generation is temporarily unavailable. Please try again in a moment.",
+      },
+      { status: 500 }
+    );
   }
 }

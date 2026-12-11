@@ -55,10 +55,31 @@ export function ListingAgent() {
     () => (catalog.status === "loading" ? [] : catalog.products),
     [catalog]
   );
-  const bouquetProducts = useMemo(
-    () => products.filter((p) => !!p.image),
-    [products]
-  );
+  const bouquetProducts = useMemo(() => {
+    const excludeTypes = new Set(["candle", "chocolates", "gift set", "holiday plant"]);
+    const excludeTitle = /candle|chocolate|bonbon|gift set|soy/i;
+    const priority = [
+      "Sweet Romance | Luxury Pink Roses",
+      "Golden Hour Marigold Bouquet",
+      "Wild Blush Bouquet",
+      "Radiance Bouquet",
+    ];
+    const floral = products.filter((p) => {
+      if (!p.image) return false;
+      const type = (p.product_type || "").toLowerCase().trim();
+      if (excludeTypes.has(type)) return false;
+      if (excludeTitle.test(p.title)) return false;
+      return true;
+    });
+    return [...floral].sort((a, b) => {
+      const ai = priority.indexOf(a.title);
+      const bi = priority.indexOf(b.title);
+      const ap = ai === -1 ? priority.length : ai;
+      const bp = bi === -1 ? priority.length : bi;
+      if (ap !== bp) return ap - bp;
+      return a.title.localeCompare(b.title);
+    });
+  }, [products]);
 
   const primarySelected = selectedHandles[0]
     ? products.find((p) => p.handle === selectedHandles[0])
@@ -99,7 +120,9 @@ export function ListingAgent() {
       const res = await fetch("/api/generate", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Generation failed");
+        throw new Error(
+          "Generation is temporarily unavailable. Please try again in a moment."
+        );
       }
       return data.result as GenerateResult;
     },
@@ -173,7 +196,7 @@ export function ListingAgent() {
           <div>
             <h2 className="font-serif text-3xl text-forest">Source photo</h2>
             <p className="text-sm text-ink/65 mt-1">
-              Pick from her catalog or upload a new bouquet.
+              Pick from your catalog or upload a new bouquet.
             </p>
           </div>
           <button
